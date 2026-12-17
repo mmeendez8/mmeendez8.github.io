@@ -60,3 +60,33 @@
   animation-duration: .15s;
 }
 </style>
+<script>
+/* The transition starts before the post's hero has downloaded, and on a slow
+   connection the card image would morph into an empty box. So the homepage
+   hands over the card image it already has (pageswap) and the post shows it
+   behind the hero until the full-size file loads (pagereveal). Only images
+   under /generated/ on this site are accepted. */
+addEventListener("pageswap", function (e) {
+  var to = e.activation && e.activation.entry && e.activation.entry.url;
+  if (!to) return;
+  to = new URL(to);
+  var link = Array.prototype.find.call(document.querySelectorAll(".pcard-link"), function (a) {
+    return a.origin === to.origin && a.pathname === to.pathname;
+  });
+  var img = link && link.querySelector("img");
+  if (img && img.currentSrc) {
+    sessionStorage.setItem("vt-hero", JSON.stringify({ path: to.pathname, src: img.currentSrc }));
+  }
+});
+addEventListener("pagereveal", function (e) {
+  var stored;
+  try { stored = JSON.parse(sessionStorage.getItem("vt-hero")); } catch (err) {}
+  sessionStorage.removeItem("vt-hero");
+  var hero = document.querySelector(".post-hero img");
+  if (!e.viewTransition || !stored || stored.path !== location.pathname || !hero || hero.complete) return;
+  var src = new URL(stored.src, location.href);
+  if (src.origin !== location.origin || src.pathname.indexOf("/generated/") !== 0) return;
+  hero.style.background = 'center / cover no-repeat url("' + src.href + '")';
+  hero.addEventListener("load", function () { hero.style.background = ""; }, { once: true });
+});
+</script>
