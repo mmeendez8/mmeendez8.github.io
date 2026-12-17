@@ -79,6 +79,14 @@ addEventListener("pageswap", function (e) {
   }
 });
 addEventListener("pagereveal", function (e) {
+  /* A link to a #fragment (the post bar's "All posts" -> /#posts) would be
+     snapshotted at the top of the page and only then jump to the section:
+     land on it first. Back/forward restore their own scroll position. */
+  var nav = window.navigation && navigation.activation && navigation.activation.navigationType;
+  if (e.viewTransition && location.hash && nav !== "traverse" && nav !== "reload") {
+    var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target) target.scrollIntoView({ block: "start", behavior: "instant" });
+  }
   var stored;
   try { stored = JSON.parse(sessionStorage.getItem("vt-hero")); } catch (err) {}
   sessionStorage.removeItem("vt-hero");
