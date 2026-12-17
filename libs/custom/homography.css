@@ -1,43 +1,247 @@
-.template-container {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    margin: auto;
-    align-items: center;
+/* Homography tool (_includes/homography.html). Same card language as the
+   code blocks in my_css.css: soft background, hairline border, 1rem radius. */
+
+.hg {
+  --hg-accent: #5b63fe;
+  --hg-accent-hover: #4a52f0;
+  --hg-line: #e6e6ef;
+  --hg-bg: #f7f7fb;
+  --hg-muted: #77778c;
+  --hg-ink: #24243a;
+  border: 1px solid var(--hg-line);
+  border-radius: 1rem;
+  background: var(--hg-bg);
+  overflow: hidden;
+  font-size: 1.5rem;
+  line-height: 1.5;
+  color: var(--hg-ink);
 }
-.templateContainer, .canvasContainer {
-    position: relative;
-    display: flex;
-    width: 100%;
+
+/* ---- toolbar ---- */
+
+.hg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid var(--hg-line);
+  background: #fff;
 }
+
+.hg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+
+/* The real file input stays in the page (keyboard, screen readers) but is
+   drawn by its <label> */
+.hg-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  height: 3.6rem;
+  margin: 0;
+  padding: 0 1.4rem;
+  border: 1px solid var(--hg-line);
+  border-radius: .8rem;
+  background: #fff;
+  font: 500 1.4rem/1 Graphik, Arial, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--hg-ink);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(36, 36, 58, .06);
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.hg-btn svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hg-btn:hover { border-color: #d3d3e0; background: var(--hg-bg); }
+
+.hg-btn:focus-visible,
+.hg-file:focus-visible + .hg-btn {
+  outline: 2px solid var(--hg-accent);
+  outline-offset: 2px;
+}
+
+.hg-btn--quiet {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--hg-muted);
+}
+
+.hg-btn--quiet:hover { border-color: var(--hg-line); background: #fff; color: var(--hg-ink); }
+
+.hg-btn--primary {
+  border-color: var(--hg-accent);
+  background: var(--hg-accent);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(91, 99, 254, .3);
+}
+
+.hg-btn--primary:hover { border-color: var(--hg-accent-hover); background: var(--hg-accent-hover); }
+
+.hg-btn:disabled,
+.hg-btn:disabled:hover {
+  border-color: var(--hg-line);
+  background: var(--hg-bg);
+  box-shadow: none;
+  color: #b4b4c3;
+  cursor: not-allowed;
+}
+
+.hg-btn--quiet:disabled,
+.hg-btn--quiet:disabled:hover { border-color: transparent; background: none; }
+
+.hg-btn.is-busy { cursor: progress; }
+
+/* ---- panels ---- */
+
+.hg-panels {
+  display: grid;
+  gap: 1.2rem;
+  padding: 1.2rem;
+}
+
+.hg-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: .6rem;
+  font: 500 1.2rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--hg-muted);
+}
+
+.hg-count { text-transform: none; letter-spacing: 0; }
+.hg-count.is-ready { color: #0f7a46; }
+
+.templateContainer,
+.canvasContainer {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  border-radius: .8rem;
+  overflow: hidden;
+}
+
+.templateContainer { background: #000; }
+
 .templateCanvas, .pointsTemplateCanvas, .imageCanvas, .pointsImageCanvas {
-    position: absolute;
-    left: 0;
-    top: 0;
-    flex: 1;
-    width: 100%;
-}
-.button-container {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: .8rem;
-}
-/* the two buttons wrap onto their own lines on narrow screens */
-.button-container > div {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .8rem;
-    min-width: 0;
-}
-.button-container input[type="file"] {
-    max-width: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
 }
 
-.app-container {
-    margin-block-start: 1em;
-    margin-block-end: 1em;
-    margin-inline-start: 0px;
-    margin-inline-end: 0px;
+.pointsTemplateCanvas, .pointsImageCanvas { cursor: crosshair; }
+.hg canvas.is-grab { cursor: grab; }
+.hg canvas.is-dragging { cursor: grabbing; }
+
+/* before an image is loaded the image canvases are hidden behind the drop zone */
+.canvasContainer:not(.is-loaded) canvas { display: none; }
+
+.hg-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  aspect-ratio: 16 / 9;
+  padding: 2rem;
+  border: 1.5px dashed #cfcfdc;
+  border-radius: .8rem;
+  background: #fff;
+  text-align: center;
+  color: var(--hg-muted);
+  transition: border-color .15s, background .15s;
 }
 
+.hg-drop svg {
+  width: 3.2rem;
+  height: 3.2rem;
+  fill: none;
+  stroke: #a3a3b6;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hg-drop p { margin: 0; font-size: 1.5rem; }
+.hg-drop strong { font-weight: 500; color: var(--hg-ink); }
+.hg-drop label { color: var(--hg-accent); cursor: pointer; }
+.hg-drop label:hover { text-decoration: underline; }
+
+.canvasContainer.is-dragover .hg-drop {
+  border-color: var(--hg-accent);
+  background: #f1f2ff;
+}
+
+.canvasContainer.is-loaded .hg-drop { display: none; }
+
+/* ---- status line ---- */
+
+.hg-status {
+  margin: 0;
+  padding: 1rem 1.2rem;
+  border-top: 1px solid var(--hg-line);
+  font-size: 1.4rem;
+  color: var(--hg-muted);
+}
+
+.hg-status::before {
+  content: "";
+  display: inline-block;
+  width: .7rem;
+  height: .7rem;
+  margin-right: .8rem;
+  border-radius: 50%;
+  background: #c4c4d2;
+  vertical-align: .1em;
+}
+
+.hg-status.is-ready::before { background: var(--hg-accent); }
+.hg-status.is-done::before { background: #10b981; }
+.hg-status.is-error { color: #b42318; }
+.hg-status.is-error::before { background: #f04438; }
+
+/* Phones: [Upload] ... [Undo][Reset] on one row, a full-width Compute below */
+@media (max-width: 559px) {
+  .hg-bar { gap: .6rem; }
+  .hg-actions { display: contents; }
+  .hg-bar > .hg-btn { margin-right: auto; }
+  #computeHomography { flex: 1 1 100%; justify-content: center; }
+  .hg-btn--quiet { padding: 0 .8rem; }
+}
+
+@media (max-width: 767px) {
+  .hg-bar { padding: .8rem; }
+  .hg-panels { padding: .8rem; }
+  .hg-btn { height: 3.4rem; padding: 0 1.1rem; font-size: 1.35rem; }
+  .hg-drop { aspect-ratio: 4 / 3; }
+}
