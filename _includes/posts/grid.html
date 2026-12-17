@@ -13,7 +13,11 @@
 <ul class="pgrid" id="posts-list" data-posts-list>
   {%- for post in selected_posts -%}
   {%- assign score = post.title | size | modulo: 19 | plus: 80 %}
-  <li class="pcard{% if forloop.index > posts_visible %} is-more{% endif %}">
+  {%- comment -%} view transition names (view_transitions.html): not on external posts, nor on
+    cards past posts_to_show, which myjs.js hides after the first render, and the
+    browser aborts a transition whose captured element stops rendering {%- endcomment -%}
+  {%- assign vt = post.date | date: "%Y%m%d" | append: "-" | append: post.slug | slugify | prepend: "vt-" %}
+  <li class="pcard{% if forloop.index > posts_visible %} is-more{% endif %}"{% unless post.external-url or forloop.index > posts_visible %} style="--vt-img: {{ vt }}-img; --vt-title: {{ vt }}-title"{% endunless %}>
     <a class="pcard-link" href="{{ post.external-url | default: post.url | relative_url }}"{% if post.external-url %} target="_blank" rel="noopener"{% endif %}>
       <div class="pcard-frame">
         <div class="pcard-img">{% picture posts-grid {{ post.image }} --alt {{ post.description }} %}</div>

@@ -19,7 +19,9 @@ layout: default
     </div>
   </nav>
 
-  <article>
+  {%- comment -%} same names as this post's homepage card (_includes/posts/grid.html, view_transitions.html) {%- endcomment -%}
+  {%- assign vt = page.date | date: "%Y%m%d" | append: "-" | append: page.slug | slugify | prepend: "vt-" %}
+  <article style="--vt-img: {{ vt }}-img; --vt-title: {{ vt }}-title">
     <header class="post-head">
       {%- if page.categories.size > 0 %}
       <p class="post-kicker">{{ page.categories | join: " · " }}</p>
@@ -54,7 +56,7 @@ layout: default
       {%- assign hero_rest = hero_tail | shift | join: '"' -%}
       {%- capture hero %}{{ hero_head }} sizes="min(1040px, calc(100vw - 48px), calc(62vh * {{ hero_w }} / {{ hero_h }}))"{{ hero_rest }}{% endcapture -%}
     {%- endif %}
-    <div class="post-hero{% if hero_w > 0 and hero_h > 0 %} has-ratio" style="--hero-w: {{ hero_w }}; --hero-h: {{ hero_h }}{% endif %}">
+    <div id="post-hero" class="post-hero{% if hero_w > 0 and hero_h > 0 %} has-ratio" style="--hero-w: {{ hero_w }}; --hero-h: {{ hero_h }}{% endif %}">
       {{ hero }}
     </div>
 

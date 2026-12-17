@@ -1,0 +1,62 @@
+{%- comment -%}
+  Cross-document view transitions: clicking a homepage card grows its
+  thumbnail into the post hero and moves its title into the h1 (and back on
+  Back). Pairs are matched by name: the card's <li> and the post's <article>
+  set --vt-img / --vt-title to the same per-post ident (built from the post's date and slug).
+  Kept inline, not in my_css.css: Netlify's critical-CSS plugin loads that
+  stylesheet async, and the new page must have the opt-in and the names on
+  its first render or the browser skips the transition. Browsers without
+  support, and readers who prefer reduced motion, get a normal navigation.
+{%- endcomment -%}
+{%- comment -%}
+  Hold the first render until the last named element has been parsed, or a
+  long page can paint (and be snapshotted) before it and the pair is missed:
+  the hero comes after the title on posts, the post list on the homepage.
+{%- endcomment -%}
+{%- if page.layout == "post" %}
+<link rel="expect" href="#post-hero" blocking="render">
+{%- elsif page.url == "/" %}
+<link rel="expect" href="#posts-list" blocking="render">
+{%- endif %}
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.pcard-img img, .post-hero img {
+  view-transition-name: var(--vt-img, none);
+  view-transition-class: vt-img;
+}
+/* titles morph on wide screens only: on phones the card title sits below the
+   image but the h1 above it, and wraps to more lines, so it would cut
+   through the image; there it just fades with the page */
+@media (min-width: 768px) {
+  .pcard-title, .post-title {
+    view-transition-name: var(--vt-title, none);
+    view-transition-class: vt-title;
+  }
+}
+/* the card's grey placeholder would show behind the image while it morphs */
+:active-view-transition .pcard-img { background: none; }
+::view-transition-group(*) {
+  animation-duration: .34s;
+  animation-timing-function: cubic-bezier(.2, 0, 0, 1);
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+/* card (16:9 crop) and hero (own ratio) differ in shape: fill the morphing
+   box instead of stretching either snapshot */
+::view-transition-old(.vt-img), ::view-transition-new(.vt-img) {
+  height: 100%;
+  object-fit: cover;
+}
+/* the card title and the h1 wrap differently, so a full cross-fade shows
+   both at once: hand over from the old text to the new one early instead */
+::view-transition-old(.vt-title) { animation-name: vt-out; }
+::view-transition-new(.vt-title) { animation-name: vt-in; }
+@keyframes vt-out { 0% { opacity: 1; } 35%, 100% { opacity: 0; } }
+@keyframes vt-in { 0%, 25% { opacity: 0; } 100% { opacity: 1; } }
+/* other cards' images, with no partner on the post, just fade quickly */
+::view-transition-old(.vt-img):only-child, ::view-transition-new(.vt-img):only-child,
+::view-transition-old(.vt-title):only-child, ::view-transition-new(.vt-title):only-child {
+  animation-duration: .15s;
+}
+</style>
